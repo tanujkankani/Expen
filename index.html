@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d1424">
+<title>MoneyOS — Expense Tracker</title>
+<style>
+:root{--bg:#f4f6fa;--ink:#172033;--muted:#748096;--line:#e8ecf2;--card:#fff;--navy:#101a2d;--blue:#5878f5;--green:#169b72;--red:#df626c;--purple:#8b6cf0;--orange:#ed9a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#101a2d,#1d2d4d);color:white;padding:22px 18px 58px}
+.wrap{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:800;letter-spacing:.04em;font-size:14px}.brand span{color:#8da5ff}.monthpick{background:#ffffff18;color:#fff;border:1px solid #ffffff30;border-radius:10px;padding:8px 10px;font:inherit}
+h1{font-size:25px;line-height:1.2;margin:22px 0 4px}.sub{color:#c2ccdc;margin:0;font-size:13px}
+main{max-width:980px;margin:-38px auto 0;padding:0 14px 40px}
+.overview{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 7px 24px #1b2a4408;min-width:0}
+.label{font-size:12px;color:var(--muted);font-weight:600}.value{font-size:24px;font-weight:800;letter-spacing:-.04em;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+.balance-card{display:flex;align-items:center;gap:14px}.ring{width:104px;height:104px;flex:0 0 104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0deg 180deg,#e9edf4 180deg 360deg);position:relative}
+.ring:after{content:"";position:absolute;inset:9px;background:white;border-radius:50%}.ringcenter{z-index:1;text-align:center}.ringcenter b{display:block;font-size:18px}.ringcenter small{font-size:10px;color:var(--muted)}
+.balance-info{min-width:0}.balance-info .value{font-size:21px;overflow-wrap:anywhere}.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.statline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;font-size:12px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
+.nav{display:flex;gap:8px;overflow:auto;margin:17px 0 12px;padding-bottom:2px}.tab{white-space:nowrap;border:1px solid var(--line);background:white;color:#667187;border-radius:999px;padding:9px 14px;font-weight:700}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sectiontitle{font-size:16px;font-weight:800;margin:0 0 13px}.muted{color:var(--muted)}
+.monthhero{display:flex;align-items:center;justify-content:space-between;gap:12px}.monthhero strong{font-size:25px;letter-spacing:-.04em}.pill{font-size:11px;padding:5px 9px;border-radius:999px;background:#eef2ff;color:#526bd0;font-weight:700}
+.progress{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:12px 0 7px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5878f5,#8b6cf0);border-radius:99px}
+.donutrow{display:flex;align-items:center;gap:18px}.donut{width:128px;height:128px;border-radius:50%;background:conic-gradient(#5878f5 0deg 120deg,#169b72 120deg 210deg,#ed9a4d 210deg 270deg,#8b6cf0 270deg 360deg);position:relative;flex:0 0 128px}.donut:after{content:"";position:absolute;inset:22px;background:white;border-radius:50%}.legend{display:grid;gap:9px;min-width:0}.legendrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px}.legendrow span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.legendrow b{white-space:nowrap}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px}input,select{width:100%;padding:11px 12px;border:1px solid #dfe5ee;border-radius:11px;background:#fff;color:var(--ink);font:inherit;min-width:0}.full{grid-column:1/-1}
+button{font:700 13px system-ui;cursor:pointer}.primary{border:0;border-radius:11px;background:var(--blue);color:#fff;padding:12px;width:100%}.soft{border:1px solid var(--line);border-radius:10px;background:#f8f9fc;color:#35415a;padding:8px 11px}
+.list{display:grid;gap:0}.entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.entryleft{display:flex;align-items:center;gap:10px;min-width:0}.entryicon{width:36px;height:36px;border-radius:12px;background:#f0f3ff;display:grid;place-items:center;font-size:16px;flex:0 0 36px}.entryname{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entrymeta{font-size:11px;color:var(--muted);margin-top:2px}.entryright{text-align:right;white-space:nowrap;font-weight:800}.del{display:block;margin:4px 0 0 auto;border:0;background:transparent;color:#a7afbd;font-size:11px;padding:0}
+.petrolcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.petrolmini{padding:12px;border-radius:13px;background:#f7f8fc}.petrolmini small{display:block;color:var(--muted);font-size:11px}.petrolmini b{font-size:17px;display:block;margin-top:4px}
+.page.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}.foot{font-size:11px;color:var(--muted);margin:14px 2px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media(max-width:680px){.overview{grid-template-columns:1fr 1fr}.balance-card{grid-column:1/-1}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.donut{width:112px;height:112px;flex-basis:112px}.donut:after{inset:19px}}
+@media(max-width:390px){.overview{grid-template-columns:1fr 1fr}.value{font-size:21px}.balance-card{gap:10px}.ring{width:90px;height:90px;flex-basis:90px}.ringcenter b{font-size:16px}.petrolmini{padding:9px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="top"><div class="brand">MONEY<span>OS</span></div><input id="monthFilter" class="monthpick" type="month" aria-label="Choose month"></div><h1>Your money, in control.</h1><p class="sub">A clear picture of every rupee in and out.</p></div></header>
+<main>
+<section class="overview">
+ <div class="card balance-card"><div class="ring" id="balanceRing"><div class="ringcenter"><b id="ringPct">—</b><small>of income left</small></div></div><div class="balance-info"><div class="label">Available balance · selected month</div><div class="value" id="balance">₹0</div><div class="hint" id="balanceHint">Income minus all spending</div></div></div>
+ <div class="card"><div class="label">Money in</div><div class="value green" id="totalIn">₹0</div><div class="hint">Selected month</div></div>
+ <div class="card"><div class="label">Money out</div><div class="value red" id="totalOut">₹0</div><div class="hint">Including petrol</div></div>
+</section>
+<nav class="nav"><button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="income">Money in</button><button class="tab" data-tab="expense">Expenses</button><button class="tab" data-tab="petrol">Petrol</button></nav>
+
+<section id="dashboard" class="page">
+ <div class="grid">
+  <div class="card"><div class="sectiontitle">This month's spending</div><div class="monthhero"><div><div class="label">Total spent</div><strong id="monthSpend">₹0</strong></div><span class="pill" id="monthLabel">This month</span></div><div class="progress"><span id="monthProgress"></span></div><div class="hint" id="monthProgressText">Spending overview</div></div>
+  <div class="card"><div class="sectiontitle">Average monthly spend</div><div class="value" id="averageSpend">₹0</div><div class="hint" id="averageNote">Average across months with recorded spending</div><div class="statline"><span class="muted">Months counted</span><b id="monthsCount">0</b></div></div>
+  <div class="card"><div class="sectiontitle">Expense breakdown</div><div class="donutrow"><div class="donut" id="categoryDonut"></div><div class="legend" id="categoryLegend"></div></div><div class="hint" style="margin-top:12px">General expenses by category. Petrol is shown separately.</div></div>
+  <div class="card"><div class="toolbar"><div class="sectiontitle" style="margin:0">Recent activity</div><button class="soft" id="exportBtn">Export CSV</button></div><div class="list" id="recentList"></div></div>
+ </div>
+</section>
+<section id="income" class="page hidden">
+ <div class="grid">
+  <div class="card"><h2 class="sectiontitle">Add money in</h2><form id="incomeForm"><div><label>AMOUNT (₹)</label><input name="amount" type="number" min=".01" step=".01" placeholder="500" required></div><div><label>DATE</label><input name="date" type="date" required></div><div class="full"><label>SOURCE / NOTE</label><input name="note" maxlength="80" placeholder="Pocket money, salary..."></div><div class="full"><button class="primary">Add income</button></div></form></div>
+  <div class="card"><h2 class="sectiontitle">Income history</h2><div class="list" id="incomeList"></div></div>
+ </div>
+</section>
+<section id="expense" class="page hidden">
+ <div class="grid">
+  <div class="card"><h2 class="sectiontitle">Add an expense</h2><form id="expenseForm"><div><label>AMOUNT (₹)</label><input name="amount" type="number" min=".01" step=".01" placeholder="250" required></div><div><label>DATE</label><input name="date" type="date" required></div><div><label>CATEGORY</label><select name="category"><option>Food</option><option>Travel</option><option>Shopping</option><option>Education</option><option>Bills</option><option>Health</option><option>Other</option></select></div><div><label>DESCRIPTION</label><input name="note" maxlength="80" placeholder="Optional"></div><div class="full"><button class="primary">Add expense</button></div></form></div>
+  <div class="card"><h2 class="sectiontitle">Expense history</h2><div class="list" id="expenseList"></div></div>
+ </div>
+</section>
+<section id="petrol" class="page hidden">
+ <div class="card"><h2 class="sectiontitle">Petrol costs</h2><div class="petrolcards"><div class="petrolmini"><small>Mine · selected month</small><b id="mineTotal">₹0</b></div><div class="petrolmini"><small>Aryan · selected month</small><b id="aryanTotal">₹0</b></div><div class="petrolmini"><small>Total · selected month</small><b id="petrolTotal">₹0</b></div></div><form id="petrolForm"><div><label>PERSON</label><select name="person"><option>Me</option><option>Aryan</option></select></div><div><label>PETROL COST (₹)</label><input name="amount" type="number" min=".01" step=".01" placeholder="300" required></div><div class="full"><label>DATE</label><input name="date" type="date" required></div><div class="full"><button class="primary">Add petrol cost</button></div></form></div>
+ <div class="card" style="margin-top:12px"><h2 class="sectiontitle">Petrol entries</h2><div class="list" id="petrolList"></div></div>
+</section>
+<p class="foot">Saved in this browser on this device. Export CSV regularly for a backup. No bank connection or automatic syncing.</p>
+</main>
+<script>
+const KEY='money-tracker-v2';let records=[];
+try{records=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('money-tracker-v1')||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+const now=new Date(),monthNow=now.toISOString().slice(0,7);document.getElementById('monthFilter').value=monthNow;
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=now.toISOString().slice(0,10));
+const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}),sum=a=>a.reduce((s,r)=>s+Number(r.amount),0),month=()=> $('monthFilter').value;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function filtered(a){return a.filter(r=>String(r.date).slice(0,7)===month())}
+function entryHTML(r){let title=r.type==='income'?(r.note||'Income'):r.type==='expense'?(r.category+(r.note?' · '+r.note:'')):'Petrol · '+r.person;let icon=r.type==='income'?'↙':r.type==='petrol'?'⛽':({Food:'🍽',Travel:'🚕',Shopping:'🛍',Education:'📚',Bills:'🧾',Health:'✚'}[r.category]||'•');return `<div class="entry"><div class="entryleft"><div class="entryicon">${icon}</div><div style="min-width:0"><div class="entryname">${esc(title)}</div><div class="entrymeta">${esc(r.date)}</div></div></div><div class="entryright ${r.type==='income'?'green':'red'}">${r.type==='income'?'+':'−'}${money(r.amount)}<button class="del" data-delete="${esc(r.id)}">Delete</button></div></div>`}
+function renderList(id,a){$(id).innerHTML=a.length?a.slice().sort((x,y)=>y.date.localeCompare(x.date)||y.created-x.created).map(entryHTML).join(''):'<div class="empty">Nothing recorded for this month yet.</div>'}
+function render(){
+ let m=filtered(records),inc=m.filter(r=>r.type==='income'),out=m.filter(r=>r.type!=='income'),pet=m.filter(r=>r.type==='petrol'),gen=m.filter(r=>r.type==='expense');
+ let income=sum(inc),spent=sum(out),balance=income-spent,pct=income>0?Math.max(0,Math.min(100,balance/income*100)):0;
+ $('totalIn').textContent=money(income);$('totalOut').textContent=money(spent);$('balance').textContent=money(balance);$('ringPct').textContent=income?Math.round(pct)+'%':'—';
+ $('balanceRing').style.background=`conic-gradient(var(--green) 0 ${pct*3.6}deg,#e9edf4 ${pct*3.6}deg 360deg)`;
+ $('balanceHint').textContent=balance<0?'Spending is above income':'Income minus all spending';
+ $('monthSpend').textContent=money(spent);$('monthLabel').textContent=month()===monthNow?'This month':month();
+ let dailyBudget=income>0?spent/income*100:0;$('monthProgress').style.width=Math.min(100,dailyBudget)+'%';$('monthProgressText').textContent=income?Math.round(dailyBudget)+'% of this month’s income spent':'Add income to see spending as a share of income';
+ // Average over calendar months from first recorded transaction through selected month, including zero-spend months.
+ let dates=records.map(r=>r.date).filter(Boolean).sort();let count=0,avg=0;
+ if(dates.length){let first=dates[0].slice(0,7),[fy,fm]=first.split('-').map(Number),[ty,tm]=month().split('-').map(Number);count=Math.max(0,(ty-fy)*12+tm-fm+1);avg=count?sum(records.filter(r=>r.type!=='income'&&r.date.slice(0,7)<=month()))/count:0}
+ $('averageSpend').textContent=money(avg);$('monthsCount').textContent=count;$('averageNote').textContent=count?'From first recorded month through selected month':'Add transactions to calculate your average';
+ let cats={};gen.forEach(r=>cats[r.category||'Other']=(cats[r.category||'Other']||0)+Number(r.amount));
+ let colors=['#5878f5','#169b72','#ed9a4d','#8b6cf0','#df626c','#36a9b5','#9aa5b5'],pairs=Object.entries(cats).sort((a,b)=>b[1]-a[1]),total=sum(gen),angle=0,parts=[];
+ pairs.forEach(([k,v],i)=>{let next=angle+(total?v/total*360:0);parts.push(`${colors[i%colors.length]} ${angle}deg ${next}deg`);angle=next});
+ $('categoryDonut').style.background=pairs.length?`conic-gradient(${parts.join(',')})`:'#e9edf4';
+ $('categoryLegend').innerHTML=pairs.length?pairs.slice(0,6).map(([k,v],i)=>`<div class="legendrow"><span><i class="dot" style="background:${colors[i%colors.length]}"></i>${esc(k)}</span><b>${money(v)}</b></div>`).join(''):'<span class="muted">No expenses yet</span>';
+ $('categoryDonut').title=total?`General expenses: ${money(total)}`:'No data';
+ $('mineTotal').textContent=money(sum(pet.filter(r=>r.person==='Me')));$('aryanTotal').textContent=money(sum(pet.filter(r=>r.person==='Aryan')));$('petrolTotal').textContent=money(sum(pet));
+ renderList('recentList',m);renderList('incomeList',inc);renderList('expenseList',gen);renderList('petrolList',pet);
+}
+function add(form,type){let d=new FormData(form),amount=Number(d.get('amount'));if(!Number.isFinite(amount)||amount<=0)return;let r={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type,amount,date:d.get('date'),created:Date.now()};if(type==='income')r.note=d.get('note')||'';if(type==='expense'){r.category=d.get('category');r.note=d.get('note')||''}if(type==='petrol')r.person=d.get('person');records.push(r);localStorage.setItem(KEY,JSON.stringify(records));render();form.reset();form.querySelector('input[type=date]').value=now.toISOString().slice(0,10)}
+[['incomeForm','income'],['expenseForm','expense'],['petrolForm','petrol']].forEach(([id,t])=>$(id).addEventListener('submit',e=>{e.preventDefault();add(e.currentTarget,t)}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab))}));
+$('monthFilter').addEventListener('change',render);
+document.addEventListener('click',e=>{let b=e.target.closest('[data-delete]');if(!b)return;if(confirm('Delete this transaction?')){records=records.filter(r=>r.id!==b.dataset.delete);localStorage.setItem(KEY,JSON.stringify(records));render()}});
+$('exportBtn').addEventListener('click',()=>{let cols=['type','date','amount','category','person','note'];let csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');let u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='money-tracker.csv';a.click();URL.revokeObjectURL(u)});
+render();
+</script></body></html>
