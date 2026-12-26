@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Money Tracker</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#687386;--line:#e6eaf0;--green:#16845b;--red:#c64b4b;--blue:#315ee8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#101827;color:white;padding:22px 18px 26px}header .wrap,main{max-width:850px;margin:auto}
+.eyebrow{font-size:12px;color:#aebbd0;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:5px 0 2px;font-size:25px}header p{margin:0;color:#b9c3d2;font-size:13px}
+main{padding:16px 14px 40px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-4px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:clamp(17px,4vw,23px);margin-top:5px;overflow-wrap:anywhere}
+.income strong{color:var(--green)}.out strong{color:var(--red)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0 12px}
+.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;white-space:nowrap;color:var(--muted);font-weight:600}
+.tab.active{background:#172033;color:white;border-color:#172033}
+.panel{margin-bottom:13px}.panel h2{font-size:17px;margin:0 0 12px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:11px 12px;border:1px solid #dce2ea;border-radius:10px;background:white;color:var(--ink);font:inherit;min-width:0}
+.full{grid-column:1/-1}
+button{border:0;border-radius:10px;padding:11px 14px;font:600 14px system-ui;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%;margin-top:12px}
+.secondary{background:#eef1f6;color:#263248}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0}
+.item:last-child{border:0}.item small{display:block;color:var(--muted);margin-top:3px}
+.amount{font-weight:700;white-space:nowrap}.positive{color:var(--green)}.negative{color:var(--red)}
+.delete{background:#fff0f0;color:#a52e2e;padding:6px 9px;margin-left:8px}
+.petrolsummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pmini{background:#f5f7fb;border-radius:11px;padding:10px}.pmini small{display:block;color:var(--muted);font-size:11px}.pmini b{display:block;margin-top:4px}
+.hidden{display:none!important}.empty{color:var(--muted);text-align:center;padding:20px 8px;font-size:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+@media(max-width:480px){.summary{gap:7px}.stat{padding:11px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.petrolsummary{gap:6px}.pmini{padding:8px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">Personal finance</div><h1>Money Tracker</h1><p>Keep track of every rupee in and out.</p></div></header>
+<main>
+  <section class="summary">
+    <div class="stat income"><span>Total money in</span><strong id="totalIn">₹0</strong></div>
+    <div class="stat out"><span>Total money out</span><strong id="totalOut">₹0</strong></div>
+    <div class="stat"><span>Balance</span><strong id="balance">₹0</strong></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="income">Money in</button>
+    <button class="tab" data-tab="expense">General expenses</button>
+    <button class="tab" data-tab="petrol">Petrol</button>
+  </nav>
+
+  <section id="overview" class="page">
+    <div class="panel">
+      <div class="toolbar"><h2>Recent transactions</h2><button class="secondary" id="exportBtn">Export CSV</button></div>
+      <div id="recentList" class="list"></div>
+      <p class="note">Petrol entries are shown in the Petrol section and are included once in total money out.</p>
+    </div>
+  </section>
+
+  <section id="income" class="page hidden">
+    <div class="panel">
+      <h2>Add money in</h2>
+      <form id="incomeForm" class="formgrid">
+        <div><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 500" required></div>
+        <div><label>Date</label><input name="date" type="date" required></div>
+        <div class="full"><label>Source / note</label><input name="note" maxlength="80" placeholder="e.g. Pocket money, salary"></div>
+        <div class="full"><button class="primary">Save income</button></div>
+      </form>
+    </div>
+    <div class="panel"><h2>Income history</h2><div id="incomeList" class="list"></div></div>
+  </section>
+
+  <section id="expense" class="page hidden">
+    <div class="panel">
+      <h2>Add general expense</h2>
+      <form id="expenseForm" class="formgrid">
+        <div><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 250" required></div>
+        <div><label>Date</label><input name="date" type="date" required></div>
+        <div><label>Category</label><select name="category"><option>Food</option><option>Travel</option><option>Shopping</option><option>Education</option><option>Bills</option><option>Health</option><option>Other</option></select></div>
+        <div><label>Description</label><input name="note" maxlength="80" placeholder="Optional"></div>
+        <div class="full"><button class="primary">Save expense</button></div>
+      </form>
+    </div>
+    <div class="panel"><h2>General expense history</h2><div id="expenseList" class="list"></div></div>
+  </section>
+
+  <section id="petrol" class="page hidden">
+    <div class="panel">
+      <h2>Petrol spending</h2>
+      <div class="petrolsummary">
+        <div class="pmini"><small>Mine</small><b id="mineTotal">₹0</b></div>
+        <div class="pmini"><small>Aryan</small><b id="aryanTotal">₹0</b></div>
+        <div class="pmini"><small>Total petrol</small><b id="petrolTotal">₹0</b></div>
+      </div>
+      <form id="petrolForm" class="formgrid">
+        <div><label>Who paid?</label><select name="person"><option value="Me">Me</option><option value="Aryan">Aryan</option></select></div>
+        <div><label>Petrol cost (₹)</label><input name="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 300" required></div>
+        <div class="full"><label>Date</label><input name="date" type="date" required></div>
+        <div class="full"><button class="primary">Save petrol cost</button></div>
+      </form>
+    </div>
+    <div class="panel"><h2>Petrol entries</h2><div id="petrolList" class="list"></div></div>
+  </section>
+  <p class="note">Your records are saved in this browser on this device. They do not automatically sync to another phone or browser. Use Export CSV to keep a backup.</p>
+</main>
+<script>
+const KEY='money-tracker-v1';
+let records=[];
+try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+const today=()=>new Date().toISOString().slice(0,10);
+document.querySelectorAll('input[type=date]').forEach(x=>x.value=today());
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const save=()=>localStorage.setItem(KEY,JSON.stringify(records));
+const sum=arr=>arr.reduce((s,x)=>s+Number(x.amount),0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function row(r){
+ const label=r.type==='income'?(r.note||'Income'):r.type==='expense'?`${r.category}${r.note?' · '+r.note:''}`:`Petrol · ${r.person}`;
+ const sign=r.type==='income'?'+':'−';
+ return `<div class="item"><div><b>${esc(label)}</b><small>${esc(r.date)}</small></div><div style="display:flex;align-items:center"><span class="amount ${r.type==='income'?'positive':'negative'}">${sign}${money(r.amount)}</span><button class="delete" data-delete="${esc(r.id)}" aria-label="Delete transaction">×</button></div></div>`;
+}
+function renderList(id,arr){
+ const el=document.getElementById(id);
+ el.innerHTML=arr.length?arr.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).map(row).join(''):'<div class="empty">No entries yet.</div>';
+}
+function render(){
+ const inc=records.filter(r=>r.type==='income'), expenses=records.filter(r=>r.type!=='income');
+ const petrol=records.filter(r=>r.type==='petrol');
+ const totalIn=sum(inc), totalOut=sum(expenses);
+ document.getElementById('totalIn').textContent=money(totalIn);
+ document.getElementById('totalOut').textContent=money(totalOut);
+ document.getElementById('balance').textContent=money(totalIn-totalOut);
+ document.getElementById('mineTotal').textContent=money(sum(petrol.filter(r=>r.person==='Me')));
+ document.getElementById('aryanTotal').textContent=money(sum(petrol.filter(r=>r.person==='Aryan')));
+ document.getElementById('petrolTotal').textContent=money(sum(petrol));
+ renderList('recentList',records);
+ renderList('incomeList',inc);
+ renderList('expenseList',records.filter(r=>r.type==='expense'));
+ renderList('petrolList',petrol);
+}
+function add(form,type){
+ const data=new FormData(form), amount=Number(data.get('amount'));
+ if(!Number.isFinite(amount)||amount<=0)return;
+ const r={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),type,amount,date:data.get('date')||today(),created:Date.now()};
+ if(type==='income')r.note=data.get('note')||'';
+ if(type==='expense'){r.category=data.get('category');r.note=data.get('note')||''}
+ if(type==='petrol')r.person=data.get('person');
+ records.push(r);save();render();form.reset();form.querySelector('input[type=date]').value=today();
+}
+document.getElementById('incomeForm').addEventListener('submit',e=>{e.preventDefault();add(e.currentTarget,'income')});
+document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();add(e.currentTarget,'expense')});
+document.getElementById('petrolForm').addEventListener('submit',e=>{e.preventDefault();add(e.currentTarget,'petrol')});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==btn.dataset.tab));
+}));
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-delete]');if(!b)return;
+ if(confirm('Delete this entry?')){records=records.filter(r=>r.id!==b.dataset.delete);save();render()}
+});
+document.getElementById('exportBtn').addEventListener('click',()=>{
+ const cols=['type','date','amount','category','person','note'];
+ const csv=[cols.join(','),...records.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='money-tracker.csv';a.click();URL.revokeObjectURL(url);
+});
+render();
+</script>
+</body>
+</html>
